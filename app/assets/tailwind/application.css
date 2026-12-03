@@ -15,6 +15,13 @@
   }
 }
 
+@layer base {
+  /* Browsers make a fieldset at least as wide as its contents, which pushes forms off narrow phone screens. */
+  fieldset {
+    min-width: 0;
+  }
+}
+
 @layer components {
   .card {
     @apply rounded-lg border border-stone-200 bg-white shadow-sm dark:border-stone-800 dark:bg-stone-900;
@@ -55,5 +62,15 @@
 
   .field_with_errors .form-input {
     @apply border-red-500;
+  }
+}
+
+/*
+ * Dark mode: dim and invert the OpenStreetMap tiles so a map isn't a bright white block on a dark page.
+ * Only the tiles change; the route line, markers, and controls keep their colors.
+ */
+.leaflet-tile-pane {
+  @variant dark {
+    filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
   }
 }

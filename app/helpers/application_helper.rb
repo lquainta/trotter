@@ -20,7 +20,13 @@ module ApplicationHelper
     ]
   end
 
-  # 9656 => "6.00 mi", or "9.66 km"
+  # A header link that tells screen readers (aria-current) and sighted users (underline) which page this is.
+  def nav_link_to(name, path, **options)
+    current = current_page?(path)
+    link_to name, path, **options, aria: { current: ("page" if current) },
+      class: [ options[:class], ("underline decoration-amber-600 decoration-2 underline-offset-8" if current) ]
+  end
+
   # A horse's photo, or a horse emoji in a circle when it has none.
   def horse_photo(horse, size: "size-14 text-2xl", variant: :thumb)
     if horse.photo.attached? && horse.photo.persisted?
@@ -39,6 +45,7 @@ module ApplicationHelper
     [ horse.breed, horse.color, age ].compact.join(" · ")
   end
 
+  # 9656 => "6.00 mi", or "9.66 km"
   def format_distance(meters, unit = current_distance_unit)
     "#{number_with_precision(meters / METERS_PER_UNIT[unit], precision: 2)} #{unit}"
   end
@@ -53,7 +60,6 @@ module ApplicationHelper
     end
   end
 
-  # Time per mile or km: 9656 meters in 4800 seconds => "13:20 /mi"
   # One part of a duration in seconds, for the h/m/s fields on Edit Ride: 3723 has 1 hour, 2 minutes, 3 seconds.
   def duration_part(seconds, part)
     hours, remainder = seconds.to_i.divmod(3600)
@@ -61,6 +67,7 @@ module ApplicationHelper
     { duration_hours: hours, duration_minutes: minutes, duration_seconds: seconds }.fetch(part)
   end
 
+  # Time per mile or km: 9656 meters in 4800 seconds => "13:20 /mi"
   def format_pace(meters, seconds, unit = current_distance_unit)
     return "—" unless meters.to_f.positive?
 

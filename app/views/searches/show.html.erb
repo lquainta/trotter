@@ -10,7 +10,7 @@
     <p class="form-hint">Matches words in a ride's title or description.</p>
   </div>
 
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     <div>
       <%= form.label :rider, class: "form-label" %>
       <%= form.text_field :rider, value: @search.rider, maxlength: 20, placeholder: "username", autocapitalize: "none",
@@ -25,7 +25,7 @@
     </div>
   </div>
 
-  <div class="grid gap-5">
+  <div class="grid grid-cols-1 gap-5">
     <fieldset>
       <legend class="form-label">Distance (<%= @search.unit %>)</legend>
       <div class="flex max-w-md items-center gap-2">
@@ -40,10 +40,10 @@
     </fieldset>
     <fieldset>
       <legend class="form-label">Date</legend>
-      <div class="flex max-w-md items-center gap-2">
+      <div class="flex max-w-md flex-col gap-x-2 sm:flex-row sm:items-center">
         <%= form.label :from, "From date", class: "sr-only" %>
         <%= form.date_field :from, value: @search.from, class: "form-input min-w-0 tabular-nums" %>
-        <span class="mt-1 text-stone-500" aria-hidden="true">to</span>
+        <span class="mt-1 text-sm text-stone-500 sm:text-base" aria-hidden="true">to</span>
         <%= form.label :to, "To date", class: "sr-only" %>
         <%= form.date_field :to, value: @search.to, class: "form-input min-w-0 tabular-nums" %>
       </div>
