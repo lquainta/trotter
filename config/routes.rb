@@ -18,5 +18,10 @@ Rails.application.routes.draw do
   resources :horses, except: :index
   get "search" => "searches#show", as: :search
 
+  namespace :admin do
+    resources :users, only: %i[ index show destroy ], param: :username
+    resources :activities, only: :destroy
+  end
+
   root "pages#home"
 end

@@ -1,0 +1,50 @@
+<% content_for :title, "Admin: #{@user.username} · Trotter" %>
+
+<p><%= link_to "← All riders", admin_users_path, class: "text-sm font-medium text-amber-800 hover:underline dark:text-amber-400" %></p>
+
+<div class="mt-4 flex flex-wrap items-center gap-4">
+  <%= avatar_for @user, size: "size-16 text-2xl" %>
+  <div class="min-w-0">
+    <h1 class="text-2xl font-bold">Admin: <%= @user.username %></h1>
+    <p class="text-sm text-stone-500 dark:text-stone-400">
+      Joined <%= @user.created_at.strftime("%B %-d, %Y") %> &middot;
+      <%= link_to "Public profile", user_path(@user), class: "text-amber-800 hover:underline dark:text-amber-400" %>
+    </p>
+  </div>
+</div>
+
+<h2 class="mt-8 text-lg font-semibold">Rides (<%= @activities.size %>)</h2>
+<% if @activities.empty? %>
+  <p class="mt-4 text-sm text-stone-500 dark:text-stone-400"><%= @user.username %> hasn't logged any rides.</p>
+<% else %>
+  <ul class="mt-4 grid gap-3">
+    <% @activities.each do |activity| %>
+      <li id="<%= dom_id(activity) %>" class="card flex min-w-0 flex-wrap items-center gap-3 p-3">
+        <div class="min-w-0 flex-1">
+          <%= link_to activity.title, activity_path(activity), class: "block truncate font-semibold hover:underline" %>
+          <p class="text-sm text-stone-500 dark:text-stone-400"><%= activity.started_at.strftime("%B %-d, %Y") %> &middot; <%= format_distance(activity.distance_meters) %></p>
+        </div>
+        <%= button_to "Delete ride", admin_activity_path(activity), method: :delete,
+              class: "btn-secondary text-red-700 dark:text-red-400",
+              aria: { label: "Delete ride #{activity.title}" },
+              form: { data: { turbo_confirm: "Delete \"#{activity.title}\" by #{@user.username} and its photos? This can't be undone." } } %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<section class="card mt-8 border-red-200 p-6 dark:border-red-900">
+  <h2 class="text-lg font-semibold">Delete this rider</h2>
+  <% if @user.admin? %>
+    <p class="mt-1 text-sm text-stone-600 dark:text-stone-300">
+      <%= @user.username %> is an admin, so they can't be deleted here. Remove their admin first with
+      <code class="text-xs">bin/rails "trotter:remove_admin[<%= @user.username %>]"</code>.
+    </p>
+  <% else %>
+    <p class="mt-1 text-sm text-stone-600 dark:text-stone-300">
+      Deletes <%= @user.username %>'s account with all their rides, photos, horses, and kudos, and logs them out. This can't be undone.
+    </p>
+    <%= button_to "Delete #{@user.username}", admin_user_path(@user), method: :delete, class: "btn-danger mt-4",
+          form: { data: { turbo_confirm: "Delete #{@user.username}, with all their rides, photos, and horses? This can't be undone." } } %>
+  <% end %>
+</section>

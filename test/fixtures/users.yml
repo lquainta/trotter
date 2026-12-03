@@ -14,3 +14,8 @@ km_rider:
 newcomer:
   username: newcomer
   password_digest: <%= password_digest %>
+
+admin:
+  username: admin
+  password_digest: <%= password_digest %>
+  admin: true

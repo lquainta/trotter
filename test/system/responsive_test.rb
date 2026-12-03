@@ -28,6 +28,11 @@ class ResponsiveTest < ApplicationSystemTestCase
     end
   end
 
+  test "admin pages fit a phone screen" do
+    log_in_as users(:admin)
+    [ admin_users_path, admin_user_path(users(:rider)) ].each { |path| check_page(path, theme: "system") }
+  end
+
   private
     def public_pages
       [ root_path, activities_path, activity_path(activities(:foothills)), user_path(users(:rider)),

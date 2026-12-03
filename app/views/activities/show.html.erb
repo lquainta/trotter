@@ -27,6 +27,11 @@
               form: { data: { turbo_confirm: "Delete \"#{@activity.title}\" and its photos? This can't be undone." } } %>
       </div>
     <% end %>
+    <% if Current.user&.admin? && @activity.user != Current.user %>
+      <%= button_to "Delete (admin)", admin_activity_path(@activity), method: :delete,
+            class: "btn-secondary text-red-700 dark:text-red-400",
+            form: { data: { turbo_confirm: "Delete \"#{@activity.title}\" by #{@activity.user.username} and its photos? This can't be undone." } } %>
+    <% end %>
   </div>
 
   <section class="card mt-6 p-4">

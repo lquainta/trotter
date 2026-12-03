@@ -1,0 +1,20 @@
+<% content_for :title, "Admin · Trotter" %>
+
+<h1 class="text-2xl font-bold">Admin: riders</h1>
+<p class="mt-1 text-stone-600 dark:text-stone-300">Open a rider to delete their rides or their whole account.</p>
+
+<ul class="mt-6 grid gap-3">
+  <% @users.each do |user| %>
+    <li id="<%= dom_id(user) %>" class="card flex min-w-0 items-center gap-3 p-3">
+      <%= avatar_for user %>
+      <div class="min-w-0 flex-1">
+        <%= link_to user.username, admin_user_path(user), class: "block truncate font-semibold hover:underline" %>
+        <p class="text-sm text-stone-500 dark:text-stone-400">
+          <%= pluralize(user.rides_count, "ride") %> &middot; joined <%= user.created_at.strftime("%b %-d, %Y") %>
+          <% if user.admin? %>&middot; <span class="font-semibold text-amber-800 dark:text-amber-400">Admin</span><% end %>
+        </p>
+      </div>
+      <%= link_to "Manage", admin_user_path(user), class: "btn-secondary", aria: { label: "Manage #{user.username}" } %>
+    </li>
+  <% end %>
+</ul>

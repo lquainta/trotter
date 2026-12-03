@@ -20,6 +20,7 @@ A Strava-style ride tracker for horses and their riders. This is Checkpoint 7, t
 - **Search** (`/search`, everyone): filter rides by keyword (title or description), rider, horse, distance (in your units), date range, and whether they have photos, sorted newest, oldest, longest, or fastest. It's a GET form, so every search has a shareable URL like `/search?q=foothills&min_distance=1&sort=longest`. An empty search shows a prompt with example searches instead of every ride, and results come 10 per page with Previous and Next links. Each filter is an Active Record scope on `Activity`, chained together in `ActivitySearch`, with values passed as bound parameters (never pasted into SQL). Each result shows a small SVG outline of its route instead of a full map, so a page of results loads quickly.
 - **Kudos**: give kudos (a like) to another rider's ride from the feed, a profile, or the ride page, and click again to take it back. The button updates in place with a Turbo Stream (and still works without JavaScript). Each ride shows its count, and the ride page lists who gave kudos. You can't give kudos to your own ride or give the same ride kudos twice (a unique index backs this up), and a counter cache keeps the feed to one query for every count.
 - **Phones, accessibility, and dark mode**: every page fits a 320-pixel-wide phone screen. The header wraps onto two rows instead of pushing the page sideways, and form fields stack. Pages declare their language and have a "Skip to main content" link, one main heading, labels on every field, alt text on every image, and `aria-current` on the header link for the page you're on. Notices are announced to screen readers. In dark mode the map tiles are dimmed too. `test/system/responsive_test.rb` loads every page at phone size in light and dark mode and checks all of this.
+- **Admin** (`/admin/users`, admins only): see every rider with their ride count, open a rider to delete any of their rides or their whole account (with their photos, horses, and kudos), and delete any ride from its page. Every delete asks first. Admin accounts can't be deleted there, so an admin can't delete themselves by accident. Everyone else gets "not found" for every admin page. Signing up never makes an admin; see *Making an admin* below.
 - **Accounts** (`/registration/new`, `/session/new`): sign up, log in, and log out with a username and password (bcrypt via `has_secure_password`; 10 login attempts per 3 minutes).
 - **Rider profiles** (`/users/:username`) with each rider's total rides, distance, and time, and their rides.
 - **Settings** (`/settings`): light, dark, or system appearance; miles or kilometers; change password (logs out your other devices); log out; delete your account and rides (needs your password).
@@ -109,6 +110,22 @@ sudo bash deploy/setup-ec2.sh --https   # --https: Let's Encrypt for trotter-app
 ```
 
 The site is then at `http://<PUBLIC-IP>/` and https://trotter-app.com. The database and uploaded ride photos live in `/opt/trotter/storage` on the server and are never overwritten by a deploy. The public IP changes if the instance is *stopped*, so keep EC2 stop protection on (reboots are fine).
+
+### Making an admin
+
+There's no admin password to share or leak: an existing account is made an admin from the command line. Locally:
+
+```bash
+bin/rails "trotter:make_admin[landon]"     # remove_admin takes it away again
+```
+
+On the server:
+
+```bash
+cd /opt/trotter && set -a && . /etc/trotter.env && set +a && RAILS_ENV=production bin/rails "trotter:make_admin[landon]"
+```
+
+The Admin link then appears in that rider's header.
 
 ### Everyday commands (on the server)
 
