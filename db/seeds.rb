@@ -90,3 +90,33 @@ end
   horse.update!(sample.except(:user, :rides)) if horse.new_record?
   sample[:user].activities.where(title: titles, horse_id: nil).update_all(horse_id: horse.id)
 end
+
+# Real photos for the sample rides and horses (credits in db/seeds/photos/CREDITS.md). A ride or horse only
+# gets them while it has no photos, so photos a rider added, removed, or replaced are left alone.
+photo_dir = Rails.root.join("db/seeds/photos")
+attach_sample_photo = ->(attachment, file) do
+  attachment.attach(io: File.open(photo_dir.join(file)), filename: file, content_type: "image/jpeg")
+end
+
+{ "Foothills loop" => %w[ sagebrush-trail.jpg hulls-gulch.jpg ], "Table Rock sunrise" => %w[ table-rock.jpg ],
+  "Polecat Gulch figure eight" => %w[ ridge-trail.jpg ], "Arena schooling" => %w[ arena.jpg ],
+  "Morning hack around the farm" => %w[ bluegrass-farm.jpg ], "Rotten Row, Hyde Park" => %w[ rotten-row.jpg ],
+  "Hyde Park evening hack" => %w[ hyde-park-horses.jpg ], "Richmond Park loop" => %w[ richmond-park.jpg ] }.each do |title, files|
+  activity = Activity.find_by(title: title, user: riders.values)
+  files.each { |file| attach_sample_photo.(activity.photos, file) } if activity && !activity.photos.attached?
+end
+
+{ "Biscuit" => "biscuit.jpg", "Derby Day" => "derby-day.jpg", "Earl Grey" => "earl-grey.jpg" }.each do |name, file|
+  horse = Horse.find_by(name: name, user: riders.values)
+  attach_sample_photo.(horse.photo, file) if horse && !horse.photo.attached?
+end
+
+# Sample kudos between the sample riders, so the feed shows some. find_or_create_by! makes this safe to run again,
+# though a kudos a sample rider took back will come back on the next deploy.
+{ "demo" => [ "Rotten Row, Hyde Park", "Morning hack around the farm", "Richmond Park loop" ],
+  "bluegrass_belle" => [ "Foothills loop", "Table Rock sunrise", "Rotten Row, Hyde Park" ],
+  "rotten_row" => [ "Foothills loop", "Creek crossing practice" ] }.each do |username, titles|
+  Activity.where(title: titles).where.not(user: riders[username]).find_each do |activity|
+    activity.kudos.find_or_create_by!(user: riders[username])
+  end
+end

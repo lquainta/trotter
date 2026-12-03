@@ -1,6 +1,6 @@
 # 🐴 Trotter
 
-A Strava-style ride tracker for horses and their riders. This is Checkpoint 6: search, on top of horses with their own profiles and workload (Checkpoint 5), ride pages, editing, and photos (Checkpoint 4), logging rides on a map (Checkpoint 3), accounts, profiles, and settings (Checkpoint 2), and the landing page and feed (Checkpoint 1).
+A Strava-style ride tracker for horses and their riders. This is Checkpoint 7, the final release: kudos, phone layouts, accessibility, and dark mode checked on every page, and demo data with real photos, on top of search (Checkpoint 6), horses with their own profiles and workload (Checkpoint 5), ride pages, editing, and photos (Checkpoint 4), logging rides on a map (Checkpoint 3), accounts, profiles, and settings (Checkpoint 2), and the landing page and feed (Checkpoint 1).
 
 **Live site:** https://trotter-app.com
 
@@ -18,6 +18,8 @@ A Strava-style ride tracker for horses and their riders. This is Checkpoint 6: s
 - **Choose a horse** when logging or editing a ride. Only your own horses are offered (and accepted). The feed and ride pages show which horse was ridden.
 - **Horse profiles** (`/horses/:id`): the horse's details and photo, its workload this week, this month, and all time (rides, distance, and time), a chart of distance per week for the last eight weeks, and its rides. Rider profiles list each rider's horses, and your own profile has an Add a horse card.
 - **Search** (`/search`, everyone): filter rides by keyword (title or description), rider, horse, distance (in your units), date range, and whether they have photos, sorted newest, oldest, longest, or fastest. It's a GET form, so every search has a shareable URL like `/search?q=foothills&min_distance=1&sort=longest`. An empty search shows a prompt with example searches instead of every ride, and results come 10 per page with Previous and Next links. Each filter is an Active Record scope on `Activity`, chained together in `ActivitySearch`, with values passed as bound parameters (never pasted into SQL). Each result shows a small SVG outline of its route instead of a full map, so a page of results loads quickly.
+- **Kudos**: give kudos (a like) to another rider's ride from the feed, a profile, or the ride page, and click again to take it back. The button updates in place with a Turbo Stream (and still works without JavaScript). Each ride shows its count, and the ride page lists who gave kudos. You can't give kudos to your own ride or give the same ride kudos twice (a unique index backs this up), and a counter cache keeps the feed to one query for every count.
+- **Phones, accessibility, and dark mode**: every page fits a 320-pixel-wide phone screen. The header wraps onto two rows instead of pushing the page sideways, and form fields stack. Pages declare their language and have a "Skip to main content" link, one main heading, labels on every field, alt text on every image, and `aria-current` on the header link for the page you're on. Notices are announced to screen readers. In dark mode the map tiles are dimmed too. `test/system/responsive_test.rb` loads every page at phone size in light and dark mode and checks all of this.
 - **Accounts** (`/registration/new`, `/session/new`): sign up, log in, and log out with a username and password (bcrypt via `has_secure_password`; 10 login attempts per 3 minutes).
 - **Rider profiles** (`/users/:username`) with each rider's total rides, distance, and time, and their rides.
 - **Settings** (`/settings`): light, dark, or system appearance; miles or kilometers; change password (logs out your other devices); log out; delete your account and rides (needs your password).
@@ -54,7 +56,7 @@ cd trotter
 ./start.sh
 ```
 
-`start.sh` checks the tools above, installs the Ruby gems, creates the SQLite database with sample riders, horses, and a dozen rides (log in as `demo` / `password123`), builds the CSS, and starts the app at **http://localhost:3000**. It's safe to run again. Use `./start.sh --port 4000` for another port.
+`start.sh` checks the tools above, installs the Ruby gems, creates the SQLite database with demo data: three sample riders, their horses, a dozen rides with real photos, and some kudos (log in as `demo`, `bluegrass_belle`, or `rotten_row`, all with the password `password123`), builds the CSS, and starts the app at **http://localhost:3000**. It's safe to run again. Use `./start.sh --port 4000` for another port.
 
 For development with automatic CSS rebuilding, use `bin/dev` instead.
 
@@ -81,6 +83,16 @@ The `deploy/` folder holds everything for an Ubuntu 24.04 instance (the security
 | `deploy/trotter.service` | The systemd unit that starts Trotter on boot and restarts it if it crashes |
 | `deploy/nginx-trotter.conf`, `deploy/nginx-trotter-proxy.conf` | nginx forwards ports 80/443 to Puma on port 3000 |
 | `deploy/deploy.sh` | Run from your laptop: tests, copies the code with rsync, installs gems, migrates, loads the sample riders and rides, restarts, and checks `/api/health` |
+
+### From a brand-new EC2 instance
+
+These steps take a new, empty instance to a running Trotter using only the scripts in `deploy/`:
+
+1. **Launch an instance** in the EC2 console: Ubuntu Server 24.04 LTS, t2.micro, a 16 GB gp3 root volume (8 GB fills up once Ruby, gems, swap, and photos are on it), your key pair, and a security group allowing SSH (22), HTTP (80), and HTTPS (443). Turn on stop protection so the public IP doesn't change.
+2. **Point the domain at it**: in Namecheap, set the `@` and `www` A records for trotter-app.com to the instance's public IP. Skip this step, and `--https` below, to use the bare IP over HTTP.
+3. **Set up the server** once, as described below. `setup-ec2.sh` installs the system packages (including libvips for photos), adds 2 GB of swap, compiles Ruby, creates `/opt/trotter` and a secret key, installs the systemd service and nginx, gets the HTTPS certificate, and opens the firewall.
+4. **Deploy** from your laptop with `deploy/deploy.sh`. The first deploy creates the database and loads the demo data (riders, horses, rides with photos, and kudos).
+5. **Check it**: open `http://<PUBLIC-IP>/` or https://trotter-app.com, then run `sudo reboot` on the server and confirm the site comes back by itself.
 
 **One-time server setup** (compiling Ruby takes 20-30 minutes on a t2.micro):
 
@@ -109,4 +121,5 @@ The site is then at `http://<PUBLIC-IP>/` and https://trotter-app.com. The datab
 
 ## Credits
 
+- Demo photos: Wikimedia Commons, public domain, CC0, and CC BY-SA 2.0. Each photo's author and license are listed in [`db/seeds/photos/CREDITS.md`](db/seeds/photos/CREDITS.md).
 - Tab icon: horse face from [Noto Emoji](https://github.com/googlefonts/noto-emoji) (Apache 2.0).
