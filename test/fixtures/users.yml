@@ -1,4 +1,5 @@
-<% password_digest = BCrypt::Password.create("password123") %>
+<%# Minimum bcrypt cost keeps logging in fast in tests; full cost made browser logins time out on a busy machine. %>
+<% password_digest = BCrypt::Password.create("password123", cost: BCrypt::Engine::MIN_COST) %>
 
 rider:
   username: rider
