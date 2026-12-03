@@ -1,0 +1,6 @@
+<%# Who gave kudos, on the ride page. Always rendered (empty when nobody has) so a Turbo Stream can replace it. %>
+<p id="<%= dom_id(activity, :kudos_givers) %>" class="text-sm text-stone-500 dark:text-stone-400">
+  <% if activity.kudos_givers.any? %>
+    From <%= safe_join(activity.kudos_givers.map { |giver| link_to giver.username, user_path(giver), class: "font-medium text-stone-700 hover:underline dark:text-stone-200" }, ", ") %>
+  <% end %>
+</p>

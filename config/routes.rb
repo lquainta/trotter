@@ -12,7 +12,9 @@ Rails.application.routes.draw do
     resource :password, only: :update
     resource :account, only: :destroy
   end
-  resources :activities
+  resources :activities do
+    resource :kudos, only: %i[ create destroy ]
+  end
   resources :horses, except: :index
   get "search" => "searches#show", as: :search
 

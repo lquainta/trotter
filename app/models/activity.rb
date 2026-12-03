@@ -8,6 +8,8 @@ class Activity < ApplicationRecord
 
   belongs_to :user
   belongs_to :horse, optional: true
+  has_many :kudos, dependent: :delete_all
+  has_many :kudos_givers, -> { order("kudos.created_at") }, through: :kudos, source: :user
 
   # Every photo is shown as a resized WebP, so iPhone HEIC photos display in any browser.
   # Deleting the ride deletes its photos too (has_many_attached purges them by default).

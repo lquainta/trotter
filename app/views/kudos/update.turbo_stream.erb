@@ -1,0 +1,3 @@
+<%# The givers list is only on the ride page; Turbo skips the replace where it isn't. %>
+<%= turbo_stream.replace dom_id(@activity, :kudos), partial: "kudos/button", locals: { activity: @activity } %>
+<%= turbo_stream.replace dom_id(@activity, :kudos_givers), partial: "kudos/givers", locals: { activity: @activity } %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
     t.integer "user_id", null: false
     t.json "route_coordinates", default: [], null: false
     t.integer "horse_id"
+    t.integer "kudos_count", default: 0, null: false
     t.index ["horse_id"], name: "index_activities_on_horse_id"
     t.index ["started_at"], name: "index_activities_on_started_at"
     t.index ["user_id"], name: "index_activities_on_user_id"
@@ -65,6 +66,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_horses_on_user_id"
+  end
+
+  create_table "kudos", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "activity_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["activity_id", "user_id"], name: "index_kudos_on_activity_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_kudos_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -91,5 +101,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
   add_foreign_key "activities", "horses", on_delete: :nullify
   add_foreign_key "activities", "users"
   add_foreign_key "horses", "users"
+  add_foreign_key "kudos", "activities", on_delete: :cascade
+  add_foreign_key "kudos", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
 end
