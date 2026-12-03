@@ -29,7 +29,7 @@ A Strava-style ride tracker for horses and their riders. This is Checkpoint 7, t
 
 | | |
 |---|---|
-| Language / framework | Ruby 3.3.5, Ruby on Rails 8.1 |
+| Language / framework | Ruby 3.3.14, Ruby on Rails 8.1 |
 | Database | SQLite |
 | Frontend | ERB views, Hotwire (Turbo and Stimulus), import maps, Tailwind CSS 4 |
 | Photos | Active Storage on the server's disk, resized to WebP with libvips (`image_processing`) |
@@ -43,7 +43,7 @@ A Strava-style ride tracker for horses and their riders. This is Checkpoint 7, t
 
 | Tool | Ubuntu / Debian | macOS |
 |---|---|---|
-| Ruby 3.3 or newer | [rbenv and ruby-build from git](https://github.com/rbenv/rbenv#basic-git-checkout), then `rbenv install 3.3.5` (Ubuntu's packaged Ruby and ruby-build are too old) | `brew install rbenv ruby-build`, then `rbenv install 3.3.5` |
+| Ruby 3.3 or newer | [rbenv and ruby-build from git](https://github.com/rbenv/rbenv#basic-git-checkout), then `rbenv install 3.3.14` (Ubuntu's packaged Ruby and ruby-build are too old) | `brew install rbenv ruby-build`, then `rbenv install 3.3.14` |
 | C compiler and make | `sudo apt install build-essential libyaml-dev libssl-dev libffi-dev` | `xcode-select --install` |
 | libvips, for ride photos (`./start.sh` installs it if it can) | `sudo apt install libvips42t64 libheif-plugin-libde265` | `brew install vips` |
 | Google Chrome (browser tests only) | from google.com/chrome | from google.com/chrome |

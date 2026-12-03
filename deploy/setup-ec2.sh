@@ -23,7 +23,7 @@ set -euo pipefail
 
 APP_NAME="trotter"
 APP_DIR="/opt/trotter"
-RUBY_VERSION="3.3.5"          # Keep in step with .ruby-version
+RUBY_VERSION="3.3.14"         # Keep in step with .ruby-version
 DOMAINS=(trotter-app.com www.trotter-app.com)
 ENV_FILE="/etc/trotter.env"
 

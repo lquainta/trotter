@@ -1,5 +1,19 @@
 require "test_helper"
 
+# Capybara 3.40 resets the browser between tests by clearing storage for origin "*", which Chrome 158
+# rejects as "not a valid URL". When it does, clear the cookies (all the app keeps in the browser) instead.
+# Remove this once a Capybara release handles newer Chrome.
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+module ChromeResetFallback
+  def reset!
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    execute_cdp("Network.clearBrowserCookies")
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetFallback)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # bin/rails test:all runs the browser tests in parallel with everything else, and logging in
   # (bcrypt) can take a few seconds on a busy machine.
